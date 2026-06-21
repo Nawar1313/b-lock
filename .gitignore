@@ -1,0 +1,32 @@
+# env
+.env
+.env.local
+
+# node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# go
+backend-go/server.exe
+backend-go/server
+backend-go/tmp/
+
+# python
+backend-py/.venv/
+backend-py/__pycache__/
+backend-py/**/__pycache__/
+backend-py/.pytest_cache/
+backend-py/*.pyc
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# claude code local session/tool config
+.claude/
+
+# logs
+*.log

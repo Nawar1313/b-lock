@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B-lock — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04040e;
+  --bg2:rgba(8,8,22,0.85);
+  --card:rgba(14,14,32,0.72);
+  --card2:rgba(20,20,42,0.8);
+  --border:rgba(140,90,255,0.22);
+  --border2:rgba(120,80,255,0.1);
+  --accent:#7c3aed;--accent2:#4f46e5;--accent3:#a855f7;
+  --glow:rgba(124,58,237,0.45);--glow2:rgba(168,85,247,0.28);
+  --text:#eeeeff;--text2:#8888b8;--text3:#50507a;
+  --green:#10b981;--red:#ef4444;--yellow:#f59e0b;--blue:#3b82f6;
+  --font-ar:'Tajawal',sans-serif;--font-en:'Space Grotesk',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ar);}
+#root{height:100%;display:flex;}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px}
+
+/* ── keyframes ── */
+@keyframes meshMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes auroraFloat{0%,100%{transform:translate(0,0) scale(1) rotate(0deg);opacity:.55}33%{transform:translate(30px,-20px) scale(1.12) rotate(3deg);opacity:.7}66%{transform:translate(-20px,15px) scale(.92) rotate(-2deg);opacity:.5}}
+@keyframes auroraFloat2{0%,100%{transform:translate(0,0) scale(1) rotate(0deg);opacity:.45}33%{transform:translate(-25px,18px) scale(1.08) rotate(-3deg);opacity:.65}66%{transform:translate(18px,-12px) scale(.95) rotate(2deg);opacity:.4}}
+@keyframes sweepMove{0%{left:-100%;opacity:0}5%{opacity:1}80%{opacity:.7}100%{left:120%;opacity:0}}
+@keyframes fadeScaleIn{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeScaleOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.97)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinCCW{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes pulseRing{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.5);opacity:0}}
+@keyframes glowBeat{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes borderFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes scanLine{0%{top:-2px;opacity:0}5%{opacity:1}95%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes drift{0%{transform:translateY(0) translateX(0) scale(1);opacity:0}10%{opacity:.7}90%{opacity:.3}100%{transform:translateY(-110px) translateX(var(--dx)) scale(.3);opacity:0}}
+@keyframes numberPop{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes iconBounce{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-3px) rotate(-4deg)}75%{transform:translateY(2px) rotate(4deg)}}
+@keyframes iconSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes iconPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes iconWiggle{0%,100%{transform:rotate(0deg)}20%{transform:rotate(-8deg)}60%{transform:rotate(8deg)}}
+@keyframes waveX{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes badgePop{0%{transform:scale(0)}80%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes progressShine{0%{left:-100%}100%{left:200%}}
+@keyframes liveCountPop{0%,100%{transform:scale(1);color:var(--accent3)}50%{transform:scale(1.15);color:#fff}}
+@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(22px,-14px) scale(1.08)}66%{transform:translate(-14px,10px) scale(.94)}}
+@keyframes typewriterBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+.card3d{
+  transform-style:preserve-3d;
+  transition:transform .35s ease,box-shadow .35s ease;
+  position:relative;
+}
+.card3d::after{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+  background:linear-gradient(90deg,transparent,rgba(168,85,247,.5),transparent,rgba(79,70,229,.5),transparent);
+  background-size:200% 100%;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .3s;animation:borderFlow 3s linear infinite;pointer-events:none;
+}
+.card3d:hover::after{opacity:1}
+.card3d:hover{transform:perspective(700px) translateY(-5px) rotateX(2deg);box-shadow:0 24px 60px rgba(100,50,220,.38),0 0 0 1px rgba(140,90,255,.3) !important}
+
+/* chat */
+.chat-win{position:fixed;bottom:18px;left:18px;width:360px;height:500px;background:rgba(8,8,22,.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 55px var(--glow);display:flex;flex-direction:column;z-index:999;overflow:hidden;animation:fadeScaleIn .3s ease}
+.chat-head{padding:14px 16px;background:linear-gradient(135deg,#6d28d9,#4338ca);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-suggest{padding:6px 12px;display:flex;gap:5px;flex-wrap:wrap;border-top:1px solid var(--border2);flex-shrink:0}
+.chat-foot{padding:10px 12px;border-top:1px solid var(--border2);display:flex;gap:8px;flex-shrink:0}
+.chat-inp{flex:1;background:rgba(16,16,36,.8);border:1px solid var(--border);border-radius:11px;padding:9px 13px;color:var(--text);font-family:var(--font-ar);font-size:13px;outline:none;transition:border-color .2s}
+.chat-inp:focus{border-color:var(--accent)}
+.bubble{max-width:82%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.55}
+.bubble-ai{background:var(--card2);border:1px solid var(--border2);align-self:flex-start;border-bottom-right-radius:4px}
+.bubble-user{background:linear-gradient(135deg,var(--accent),var(--accent2));align-self:flex-end;border-bottom-left-radius:4px;color:#fff}
+.dots span{display:inline-block;width:5px;height:5px;background:var(--accent3);border-radius:50%;margin:0 2px;animation:float 1.1s ease infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+
+/* ══════════ DATA ══════════ */
+const SALES_DATA=[
+  {day:'السبت',val:4200,prev:3800},{day:'الأحد',val:5800,prev:5100},
+  {day:'الاثنين',val:3900,prev:4200},{day:'الثلاثاء',val:6700,prev:5500},
+  {day:'الأربعاء',val:5100,prev:4800},{day:'الخميس',val:7800,prev:6900},
+  {day:'الجمعة',val:9200,prev:7400},
+];
+const MONTHLY=[
+  {m:'نوف',v:88},{m:'ديس',v:95},{m:'يناير',v:78},{m:'فبراير',v:102},
+  {m:'مارس',v:115},{m:'أبريل',v:127},{m:'مايو',v:42},
+];
+const PIE_DATA=[
+  {label:'مشروبات',val:32,color:'#7c3aed'},{label:'حبوب',val:24,color:'#3b82f6'},
+  {label:'ألبان',val:18,color:'#10b981'},{label:'زيوت',val:14,color:'#f59e0b'},
+  {label:'معلبات',val:12,color:'#ef4444'},
+];
+const INVENTORY=[
+  {id:'INV001',name:'أرز بسمتي 5كج',cat:'حبوب',qty:145,min:50,price:38,sup:'مطاحن النور',status:'good'},
+  {id:'INV002',name:'زيت الذرة 1.8ل',cat:'زيوت',qty:28,min:30,price:22,sup:'شركة الجودة',status:'low'},
+  {id:'INV003',name:'سكر أبيض 2كج',cat:'حبوب',qty:0,min:40,price:14,sup:'مصنع الحلاوة',status:'out'},
+  {id:'INV004',name:'مياه معدنية 12ق',cat:'مشروبات',qty:210,min:60,price:18,sup:'ينابيع الجبل',status:'good'},
+  {id:'INV005',name:'حليب كامل 1ل',cat:'ألبان',qty:42,min:40,price:8,sup:'مزارع الأمانة',status:'good'},
+  {id:'INV006',name:'معجون طماطم 400ج',cat:'معلبات',qty:15,min:30,price:7,sup:'حدائق الخير',status:'low'},
+  {id:'INV007',name:'شاي أخضر 100',cat:'مشروبات',qty:88,min:20,price:25,sup:'بستان الشاي',status:'good'},
+  {id:'INV008',name:'دقيق أبيض 1كج',cat:'حبوب',qty:0,min:50,price:9,sup:'مطاحن الذهب',status:'out'},
+];
+const INVOICES=[
+  {id:'#2041',customer:'عمر الشريف',date:'2026-05-01',total:847,items:12,status:'paid'},
+  {id:'#2040',customer:'فاطمة العلي',date:'2026-04-30',total:312,items:5,status:'paid'},
+  {id:'#2039',customer:'شركة الأمل',date:'2026-04-30',total:2840,items:28,status:'pending'},
+  {id:'#2038',customer:'أحمد محمد',date:'2026-04-29',total:156,items:3,status:'paid'},
+  {id:'#2037',customer:'مؤسسة النجاح',date:'2026-04-29',total:5100,items:45,status:'overdue'},
+  {id:'#2036',customer:'سارة القحطاني',date:'2026-04-28',total:489,items:8,status:'paid'},
+];
+const PRODUCTS_PERF=[
+  {name:'مياه معدنية',sales:840,target:800,trend:'+5%',color:'#10b981',alert:false},
+  {name:'أرز بسمتي',sales:610,target:700,trend:'-13%',color:'#ef4444',alert:true},
+  {name:'زيت الذرة',sales:390,target:350,trend:'+11%',color:'#10b981',alert:false},
+  {name:'حليب كامل',sales:520,target:600,trend:'-13%',color:'#ef4444',alert:true},
+  {name:'شاي أخضر',sales:280,target:250,trend:'+12%',color:'#10b981',alert:false},
+  {name:'معجون طماطم',sales:190,target:300,trend:'-37%',color:'#ef4444',alert:true},
+];
+const INIT_MSGS=[
+  {role:'ai',text:'مرحباً! أنا مساعدك الذكي لـ B-lock 🛒 كيف يمكنني مساعدتك؟'},
+  {role:'ai',text:'🔴 تنبيه: المخزون منخفض لـ 3 منتجات. معجون الطماطم أدنى من الحد الأدنى بـ 50%.'},
+  {role:'ai',text:'📊 مبيعات "أرز بسمتي" انخفضت 13% هذا الأسبوع. أنصح بمراجعة السعر أو عمل عرض ترويجي.'},
+];
+const SUGGESTIONS=['تحقق من المخزون','اقترح عروض','تقرير المبيعات','أكثر المنتجات مبيعاً'];
+
+/* ══════════ MESH GRADIENT BACKGROUND ══════════ */
+function MeshBg(){
+  return(
+    <div style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:0,overflow:'hidden'}}>
+      <div style={{position:'absolute',inset:0,background:'radial-gradient(ellipse at 20% 50%, rgba(124,58,237,.18) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(79,70,229,.15) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(168,85,247,.12) 0%, transparent 50%), radial-gradient(ellipse at 70% 70%, rgba(99,102,241,.1) 0%, transparent 40%)',backgroundSize:'200% 200%',animation:'meshMove 14s ease infinite'}}/>
+      <div style={{position:'absolute',top:'10%',right:'15%',width:500,height:300,background:'radial-gradient(ellipse, rgba(139,92,246,.22) 0%, rgba(99,102,241,.12) 40%, transparent 70%)',borderRadius:'50%',filter:'blur(40px)',animation:'auroraFloat 12s ease infinite'}}/>
+      <div style={{position:'absolute',bottom:'20%',left:'10%',width:400,height:250,background:'radial-gradient(ellipse, rgba(168,85,247,.18) 0%, rgba(124,58,237,.1) 40%, transparent 70%)',borderRadius:'50%',filter:'blur(35px)',animation:'auroraFloat2 15s ease infinite'}}/>
+      <div style={{position:'absolute',top:'60%',right:'40%',width:300,height:200,background:'radial-gradient(ellipse, rgba(79,70,229,.15) 0%, transparent 70%)',borderRadius:'50%',filter:'blur(30px)',animation:'auroraFloat 18s 3s ease infinite'}}/>
+      <div style={{position:'absolute',inset:0,backgroundImage:'linear-gradient(rgba(120,80,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(120,80,255,.04) 1px, transparent 1px)',backgroundSize:'60px 60px'}}/>
+      <div style={{position:'absolute',inset:0,background:'radial-gradient(ellipse at center, transparent 30%, rgba(4,4,14,.7) 100%)'}}/>
+    </div>
+  );
+}
+
+/* ══════════ LIGHT SWEEP ══════════ */
+function LightSweep(){
+  return(
+    <div style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:5,overflow:'hidden'}}>
+      <div style={{
+        position:'absolute',top:0,bottom:0,width:'8%',
+        background:'linear-gradient(90deg, transparent, rgba(168,85,247,.06), rgba(200,160,255,.1), rgba(168,85,247,.06), transparent)',
+        filter:'blur(4px)',
+        animation:'sweepMove 9s 2s ease-in-out infinite',
+      }}/>
+    </div>
+  );
+}
+
+/* ══════════ AURORA CARD GLOW ══════════ */
+function AuroraGlow({color='rgba(124,58,237,.35)',size=200,x='50%',y='0%'}){
+  return(
+    <div style={{
+      position:'absolute',left:x,top:y,
+      width:size,height:size,
+      transform:'translate(-50%,-50%)',
+      background:`radial-gradient(circle, ${color} 0%, transparent 70%)`,
+      filter:'blur(20px)',
+      pointerEvents:'none',zIndex:0,
+      animation:'auroraFloat 8s ease infinite',
+    }}/>
+  );
+}
+
+/* ══════════ TYPEWRITER TITLE ══════════ */
+function TypewriterTitle({text}){
+  const [displayed,setDisplayed]=useState('');
+  const [done,setDone]=useState(false);
+  useEffect(()=>{
+    setDisplayed('');setDone(false);
+    let i=0;
+    const t=setInterval(()=>{
+      i++;
+      setDisplayed(text.slice(0,i));
+      if(i>=text.length){clearInterval(t);setDone(true);}
+    },55);
+    return()=>clearInterval(t);
+  },[text]);
+  return(
+    <span style={{fontSize:16,fontWeight:700}}>
+      {displayed}
+      {!done&&<span style={{borderRight:'2px solid var(--accent3)',marginRight:1,animation:'typewriterBlink 0.7s ease infinite'}}/>}
+    </span>
+  );
+}
+
+/* ══════════ DAILY PROGRESS BAR ══════════ */
+function DailyProgressBar(){
+  const goal=12000,current=9200;
+  const pct=Math.min(current/goal,1);
+  const [go,setGo]=useState(false);
+  useEffect(()=>{setTimeout(()=>setGo(true),400)},[]);
+  return(
+    <div style={{height:28,background:'rgba(8,8,22,.9)',borderBottom:'1px solid rgba(140,90,255,.15)',display:'flex',alignItems:'center',padding:'0 18px',gap:12,flexShrink:0,position:'relative',overflow:'hidden'}}>
+      {/* Aurora shimmer */}
+      <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,transparent,rgba(168,85,247,.04),transparent)',backgroundSize:'200% 100%',animation:'borderFlow 4s linear infinite'}}/>
+      <span style={{fontSize:10,color:'var(--text3)',whiteSpace:'nowrap',flexShrink:0}}>هدف اليوم</span>
+      <div style={{flex:1,height:4,background:'rgba(255,255,255,.07)',borderRadius:2,overflow:'hidden',position:'relative'}}>
+        <div style={{
+          position:'absolute',top:0,left:0,height:'100%',
+          width:go?`${pct*100}%`:'0%',
+          background:'linear-gradient(90deg,#4f46e5,#7c3aed,#a855f7)',
+          borderRadius:2,
+          transition:'width 1.8s cubic-bezier(.34,1.56,.64,1) .4s',
+          boxShadow:'0 0 10px rgba(168,85,247,.6)',
+          overflow:'hidden',
+        }}>
+          {/* Shine on bar */}
+          <div style={{position:'absolute',top:0,bottom:0,width:'40%',background:'linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent)',animation:'progressShine 2s 2s ease-in-out infinite'}}/>
+        </div>
+      </div>
+      <span style={{fontSize:10,color:'var(--accent3)',fontFamily:'Space Grotesk',fontWeight:700,whiteSpace:'nowrap',flexShrink:0}}>{current.toLocaleString()} / {goal.toLocaleString()} ر.س</span>
+      <span style={{fontSize:10,color:'var(--text2)',whiteSpace:'nowrap',flexShrink:0}}>{Math.round(pct*100)}%</span>
+    </div>
+  );
+}
+
+/* ══════════ LIVE SIDEBAR COUNTER ══════════ */
+function LiveSalesCounter(){
+  const [val,setVal]=useState(9200);
+  const [flash,setFlash]=useState(false);
+  useEffect(()=>{
+    const t=setInterval(()=>{
+      setVal(v=>{
+        const inc=Math.floor(Math.random()*180+20);
+        return v+inc;
+      });
+      setFlash(true);
+      setTimeout(()=>setFlash(false),600);
+    },3500);
+    return()=>clearInterval(t);
+  },[]);
+  return(
+    <div style={{
+      margin:'0 8px 8px',padding:'8px 12px',
+      background:'rgba(124,58,237,.1)',border:'1px solid rgba(124,58,237,.25)',
+      borderRadius:11,position:'relative',overflow:'hidden',
+    }}>
+      <AuroraGlow color='rgba(124,58,237,.2)' size={100} x='50%' y='50%'/>
+      <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4,position:'relative',zIndex:2}}>
+        <LiveRings color='#10b981' size={7}/>
+        <span style={{fontSize:10,color:'var(--text3)'}}>مبيعات لحظية</span>
+      </div>
+      <div style={{
+        fontSize:15,fontWeight:800,fontFamily:'Space Grotesk',
+        color:flash?'#fff':'var(--accent3)',
+        transition:'color .3s',
+        position:'relative',zIndex:2,
+        animation:flash?'liveCountPop .6s ease':'none',
+      }}>{val.toLocaleString()} ر.س</div>
+    </div>
+  );
+}
+
+/* ══════════ ANIMATED SVG ICONS ══════════ */
+function IconDashboard({active,size=17}){
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect x="3" y="3" width="8" height="8" rx="2" fill={active?'#a855f7':'#50507a'} style={{animation:active?'iconPulse 2s ease infinite':undefined}}/>
+    <rect x="13" y="3" width="8" height="8" rx="2" fill={active?'#7c3aed':'#50507a'} style={{animation:active?'iconPulse 2.2s .3s ease infinite':undefined}}/>
+    <rect x="3" y="13" width="8" height="8" rx="2" fill={active?'#4f46e5':'#50507a'} style={{animation:active?'iconPulse 2.4s .6s ease infinite':undefined}}/>
+    <rect x="13" y="13" width="8" height="8" rx="2" fill={active?'#818cf8':'#50507a'} style={{animation:active?'iconPulse 2s .9s ease infinite':undefined}}/>
+  </svg>;
+}
+function IconBox({active,size=17}){
+  const c=active?'#a855f7':'#50507a';
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{animation:active?'iconBounce 2s ease infinite':undefined}}>
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+    <path d="m3.29 7 8.71 5 8.71-5"/><path d="M12 22V12"/>
+  </svg>;
+}
+function IconReceipt({active,size=17}){
+  const c=active?'#a855f7':'#50507a';
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" style={{animation:active?'iconWiggle 2.5s ease infinite':undefined}}>
+    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+    <path d="M16 8H8"/><path d="M16 12H8"/><path d="M12 16H8"/>
+  </svg>;
+}
+function IconChart({active,size=17}){
+  const c=active?'#a855f7':'#50507a';
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" style={{animation:active?'iconPulse 1.8s ease infinite':undefined}}>
+    <path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 5-5"/>
+  </svg>;
+}
+function IconStar({active,size=17}){
+  const c=active?'#a855f7':'#50507a';
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill={active?c:'none'} stroke={c} strokeWidth="1.8" style={{animation:active?'iconSpin 4s linear infinite':undefined}}>
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+  </svg>;
+}
+function IconSettings({active,size=17}){
+  const c=active?'#a855f7':'#50507a';
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" style={{animation:active?'iconSpin 6s linear infinite':undefined}}>
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>;
+}
+function IconRobot({size=16,color='currentColor'}){
+  return<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" style={{animation:'float 2s ease infinite'}}>
+    <rect x="3" y="11" width="18" height="10" rx="2"/>
+    <circle cx="12" cy="5" r="2"/><path d="M12 7v4"/>
+    <line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/>
+    <path d="M5 11V9a7 7 0 0 1 14 0v2"/>
+  </svg>;
+}
+
+/* ══════════ SHARED PRIMITIVES ══════════ */
+function LiveRings({color='#a855f7',size=9}){
+  return<div style={{position:'relative',width:size,height:size,flexShrink:0}}>
+    {[0,1].map(i=><div key={i} style={{position:'absolute',inset:0,borderRadius:'50%',border:`1px solid ${color}`,animation:`pulseRing 2s ${i*.8}s ease-out infinite`}}/>)}
+    <div style={{position:'absolute',inset:'22%',borderRadius:'50%',background:color,boxShadow:`0 0 5px ${color}`}}/>
+  </div>;
+}
+function Particles({count=8,color='rgba(168,85,247,.5)',size=2.5}){
+  const pts=useMemo(()=>Array.from({length:count},(_,i)=>({id:i,left:`${10+Math.random()*80}%`,delay:`${Math.random()*5}s`,dur:`${3+Math.random()*4}s`,dx:`${(Math.random()-.5)*60}px`,s:size*(0.5+Math.random())})),[count]);
+  return<div style={{position:'absolute',inset:0,overflow:'hidden',pointerEvents:'none',zIndex:0}}>
+    {pts.map(p=><div key={p.id} style={{position:'absolute',bottom:'-5px',left:p.left,width:p.s,height:p.s,borderRadius:'50%',background:color,boxShadow:`0 0 ${p.s*2}px ${color}`,'--dx':p.dx,animation:`drift ${p.dur} ${p.delay} ease-in infinite`}}/>)}
+  </div>;
+}
+function ScanLine({color='rgba(168,85,247,.12)',dur='5s',delay='0s'}){
+  return<div style={{position:'absolute',inset:0,overflow:'hidden',pointerEvents:'none',zIndex:1,borderRadius:'inherit'}}>
+    <div style={{position:'absolute',left:0,right:0,height:1,background:`linear-gradient(90deg,transparent,${color},transparent)`,animation:`scanLine ${dur} ${delay} linear infinite`,boxShadow:`0 0 7px ${color}`}}/>
+  </div>;
+}
+function StatusBadge({status}){
+  const map={good:{l:'جيد',c:'#10b981'},low:{l:'منخفض',c:'#f59e0b'},out:{l:'نفد',c:'#ef4444'},paid:{l:'مدفوع',c:'#10b981'},pending:{l:'معلق',c:'#f59e0b'},overdue:{l:'متأخر',c:'#ef4444'}};
+  const s=map[status]||map.good;
+  return<span style={{padding:'2px 9px',borderRadius:20,background:`${s.c}18`,color:s.c,fontSize:11,fontWeight:600,border:`1px solid ${s.c}33`}}>{s.l}</span>;
+}
+function BLogo(){
+  return<span style={{fontFamily:'Space Grotesk',fontWeight:700,fontSize:20,letterSpacing:'-0.5px'}}>
+    <span style={{color:'#c084fc',textShadow:'0 0 22px rgba(192,132,252,.95),0 0 44px rgba(168,85,247,.5),0 0 70px rgba(124,58,237,.3)'}}>B</span>
+    <span style={{color:'#eeeeff'}}>-lock</span>
+  </span>;
+}
+
+/* ══════════ 3D BAR CHART ══════════ */
+function Chart3DBar({data,height=130}){
+  const canvasRef=useRef(null);
+  const animRef=useRef(null);
+  useEffect(()=>{
+    const canvas=canvasRef.current; if(!canvas) return;
+    const ctx=canvas.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    const W=canvas.offsetWidth,H=height;
+    canvas.width=W*dpr; canvas.height=H*dpr; ctx.scale(dpr,dpr);
+    const n=data.length, barW=W/(n*2.2), gap=(W-n*barW)/(n+1);
+    const maxVal=Math.max(...data.map(d=>d.val));
+    const maxH=H*.62, depth=9;
+    function draw(prog){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<=4;i++){
+        const y=H-28-(i/4)*maxH;
+        ctx.strokeStyle='rgba(120,80,255,.08)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
+      }
+      data.forEach((d,i)=>{
+        const x=gap+i*(barW+gap);
+        const bh=(d.val/maxVal)*maxH*prog;
+        const y=H-28-bh;
+        const prevH=(d.prev/maxVal)*maxH*prog;
+        const prevY=H-28-prevH;
+        ctx.globalAlpha=.22;ctx.fillStyle='rgba(168,85,247,.35)';ctx.fillRect(x+2,prevY,barW-4,prevH);ctx.globalAlpha=1;
+        const gl=ctx.createLinearGradient(x+barW,y,x+barW+depth,y+depth);
+        gl.addColorStop(0,'rgba(90,30,170,.9)');gl.addColorStop(1,'rgba(50,15,110,.7)');
+        ctx.fillStyle=gl;ctx.beginPath();ctx.moveTo(x+barW,y);ctx.lineTo(x+barW+depth,y-depth);ctx.lineTo(x+barW+depth,H-28-depth);ctx.lineTo(x+barW,H-28);ctx.closePath();ctx.fill();
+        const gt=ctx.createLinearGradient(x,y,x+barW+depth,y-depth);
+        gt.addColorStop(0,'rgba(210,160,255,.95)');gt.addColorStop(1,'rgba(140,85,230,.9)');
+        ctx.fillStyle=gt;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+barW,y);ctx.lineTo(x+barW+depth,y-depth);ctx.lineTo(x+depth,y-depth);ctx.closePath();ctx.fill();
+        const gf=ctx.createLinearGradient(x,y,x,H-28);
+        gf.addColorStop(0,'#c084fc');gf.addColorStop(.4,'#7c3aed');gf.addColorStop(1,'#4f46e5');
+        ctx.fillStyle=gf;ctx.fillRect(x,y,barW,bh);
+        const sg=ctx.createLinearGradient(x,y,x+barW,y);
+        sg.addColorStop(0,'transparent');sg.addColorStop(.3,'rgba(255,255,255,.15)');sg.addColorStop(.7,'rgba(255,255,255,.07)');sg.addColorStop(1,'transparent');
+        ctx.fillStyle=sg;ctx.fillRect(x,y,barW,bh);
+        if(prog>=.95){
+          const gg=ctx.createRadialGradient(x+barW/2,y,0,x+barW/2,y,barW);
+          gg.addColorStop(0,'rgba(200,150,255,.55)');gg.addColorStop(1,'transparent');
+          ctx.fillStyle=gg;ctx.fillRect(x-2,y-8,barW+4,16);
+          ctx.fillStyle='rgba(200,160,255,.85)';ctx.font=`bold 9px Space Grotesk,sans-serif`;ctx.textAlign='center';
+          ctx.fillText(`${(d.val/1000).toFixed(1)}k`,x+barW/2+depth/2,y-depth-4);
+        }
+        ctx.fillStyle='rgba(130,120,180,.7)';ctx.font='10px Tajawal,sans-serif';ctx.textAlign='center';
+        ctx.fillText(d.day.slice(0,3),x+barW/2,H-10);
+      });
+    }
+    const start=performance.now();
+    function animate(ts){const p=Math.min((ts-start)/1100,1);draw(1-Math.pow(1-p,3));if(p<1)animRef.current=requestAnimationFrame(animate);}
+    animRef.current=requestAnimationFrame(animate);
+    return()=>{if(animRef.current)cancelAnimationFrame(animRef.current)};
+  },[data,height]);
+  return<canvas ref={canvasRef} style={{width:'100%',height,display:'block'}}/>;
+}
+
+/* ══════════ 3D DONUT CHART ══════════ */
+function Chart3DDonut({data,size=140}){
+  const canvasRef=useRef(null);
+  const [hov,setHov]=useState(-1);
+  useEffect(()=>{
+    const canvas=canvasRef.current; if(!canvas) return;
+    const ctx=canvas.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    canvas.width=size*dpr;canvas.height=size*dpr;ctx.scale(dpr,dpr);
+    const cx=size/2,cy=size/2-4,R=size*.38,r=size*.22;
+    const total=data.reduce((s,d)=>s+d.val,0);
+    const angles=[];let st=-Math.PI/2;
+    data.forEach(d=>{const sp=2*Math.PI*d.val/total;angles.push({start:st,end:st+sp,d});st+=sp;});
+    function drawArc(a,prog,isH=false){
+      const mid=(a.start+a.end)/2;
+      const ox=isH?Math.cos(mid)*5:0,oy=isH?Math.sin(mid)*5:0;
+      const endA=a.start+(a.end-a.start)*prog;
+      for(let t=0;t<7;t++){ctx.globalAlpha=(1-t/7)*.35;ctx.fillStyle=a.d.color+'88';ctx.beginPath();ctx.arc(cx+ox,cy+oy+t+3,R,a.start,endA);ctx.arc(cx+ox,cy+oy+t+3,r,endA,a.start,true);ctx.closePath();ctx.fill();}
+      ctx.globalAlpha=1;
+      const gr=ctx.createRadialGradient(cx+ox,cy+oy,r,cx+ox,cy+oy,R);
+      gr.addColorStop(0,a.d.color+'cc');gr.addColorStop(1,a.d.color);
+      ctx.fillStyle=gr;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(cx+ox,cy+oy,R,a.start,endA);ctx.arc(cx+ox,cy+oy,r,endA,a.start,true);ctx.closePath();
+      if(isH){ctx.shadowColor=a.d.color;ctx.shadowBlur=14;}
+      ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+      const sh=ctx.createLinearGradient(cx-R+ox,cy-R+oy,cx+ox,cy+oy);
+      sh.addColorStop(0,'rgba(255,255,255,.18)');sh.addColorStop(1,'transparent');
+      ctx.fillStyle=sh;ctx.beginPath();ctx.arc(cx+ox,cy+oy,R,a.start,endA);ctx.arc(cx+ox,cy+oy,r,endA,a.start,true);ctx.closePath();ctx.fill();
+    }
+    const st2=performance.now();
+    function animate(ts){
+      const p=Math.min((ts-st2)/900,1);const ease=1-Math.pow(1-p,3);
+      ctx.clearRect(0,0,size,size);
+      angles.forEach((a,i)=>drawArc(a,ease,i===hov));
+      ctx.fillStyle='rgba(238,238,255,.9)';ctx.font=`bold 16px Space Grotesk`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('384',cx,cy-1);
+      ctx.fillStyle='rgba(130,120,180,.6)';ctx.font='11px Tajawal';ctx.fillText('صنف',cx,cy+13);
+      if(p<1)requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  },[data,size,hov]);
+  return<canvas ref={canvasRef} style={{width:size,height:size,cursor:'pointer'}}
+    onMouseMove={e=>{const r2=canvasRef.current?.getBoundingClientRect();if(!r2)return;const x=e.clientX-r2.left-size/2,y=e.clientY-r2.top-size/2;const dist=Math.sqrt(x*x+y*y);const angle=Math.atan2(y,x);if(dist>size*.22*.9&&dist<size*.38*1.1){const total=data.reduce((s,d)=>s+d.val,0);let s=-Math.PI/2,found=-1;data.forEach((d,i)=>{const sp=2*Math.PI*d.val/total;if(angle>=s&&angle<s+sp)found=i;s+=sp;});setHov(found);}else setHov(-1);}}
+    onMouseLeave={()=>setHov(-1)}/>;
+}
+
+/* ══════════ 3D LINE CHART ══════════ */
+function Chart3DLine({data,height=110}){
+  const canvasRef=useRef(null);
+  useEffect(()=>{
+    const canvas=canvasRef.current; if(!canvas) return;
+    const ctx=canvas.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    const W=canvas.offsetWidth,H=height;
+    canvas.width=W*dpr;canvas.height=H*dpr;ctx.scale(dpr,dpr);
+    const n=data.length,maxV=Math.max(...data.map(d=>d.v));
+    const pL=24,pR=10,pT=14,pB=22,cW=W-pL-pR,cH=H-pT-pB;
+    const pts=data.map((d,i)=>({x:pL+i/(n-1)*cW,y:pT+cH-(d.v/maxV)*cH}));
+    const st=performance.now();
+    function draw(prog){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<=3;i++){const y=pT+i/3*cH;ctx.strokeStyle='rgba(120,80,255,.08)';ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(W-pR,y);ctx.stroke();ctx.setLineDash([]);}
+      const maxX=pL+prog*cW;
+      ctx.save();ctx.beginPath();ctx.rect(0,0,maxX,H);ctx.clip();
+      const ag=ctx.createLinearGradient(0,pT,0,H);ag.addColorStop(0,'rgba(168,85,247,.35)');ag.addColorStop(1,'rgba(168,85,247,.0)');
+      ctx.fillStyle=ag;ctx.beginPath();ctx.moveTo(pts[0].x,H-pB);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,H-pB);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(80,30,160,.4)';ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(p.x+3,p.y+4):ctx.lineTo(p.x+3,p.y+4));ctx.stroke();
+      const lg=ctx.createLinearGradient(pL,0,W-pR,0);lg.addColorStop(0,'#7c3aed');lg.addColorStop(.5,'#a855f7');lg.addColorStop(1,'#c084fc');
+      ctx.strokeStyle=lg;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor='rgba(168,85,247,.6)';ctx.shadowBlur=8;
+      ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));ctx.stroke();ctx.shadowBlur=0;
+      pts.forEach((p,i)=>{if(p.x<=maxX){ctx.fillStyle='#c084fc';ctx.shadowColor='rgba(200,130,255,.7)';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;if(prog>=.9){ctx.fillStyle='rgba(180,140,255,.75)';ctx.font='9px Space Grotesk';ctx.textAlign='center';ctx.fillText(data[i].m,p.x,H-pB+12);}}});
+      ctx.restore();
+    }
+    const dur=1200;
+    function animate(ts){const p=Math.min((ts-st)/dur,1);draw(1-Math.pow(1-p,2.5));if(p<1)requestAnimationFrame(animate);}
+    requestAnimationFrame(animate);
+  },[data,height]);
+  return<canvas ref={canvasRef} style={{width:'100%',height,display:'block'}}/>;
+}
+
+/* ══════════ 3D GAUGE ══════════ */
+function Gauge3D({value,max=100,color,size=72}){
+  const canvasRef=useRef(null);
+  useEffect(()=>{
+    const canvas=canvasRef.current;if(!canvas)return;
+    const ctx=canvas.getContext('2d');const dpr=window.devicePixelRatio||1;
+    canvas.width=size*dpr;canvas.height=size*dpr;ctx.scale(dpr,dpr);
+    const cx=size/2,cy=size/2,R=size*.38;
+    const sA=-Math.PI*.75,eA=sA+Math.PI*1.5,pct=value/max;
+    const st=performance.now();
+    function draw(p){
+      ctx.clearRect(0,0,size,size);
+      ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy,R,sA,eA);ctx.stroke();
+      ctx.strokeStyle=color+'33';ctx.lineWidth=7;ctx.beginPath();ctx.arc(cx+2,cy+2,R,sA,sA+(eA-sA)*p);ctx.stroke();
+      const g=ctx.createLinearGradient(cx-R,cy,cx+R,cy);g.addColorStop(0,color+'aa');g.addColorStop(1,color);
+      ctx.strokeStyle=g;ctx.lineWidth=6;ctx.shadowColor=color;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(cx,cy,R,sA,sA+(eA-sA)*p);ctx.stroke();ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(238,238,255,.9)';ctx.font=`bold ${size*.18}px Space Grotesk`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${Math.round(p*pct*100)}%`,cx,cy-2);
+    }
+    function animate(ts){const p=Math.min((ts-st)/1200,1);draw(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(animate);}
+    requestAnimationFrame(animate);
+  },[value,max,color,size]);
+  return<canvas ref={canvasRef} style={{width:size,height:size}}/>;
+}
+
+/* ══════════ 3D BAR (horizontal) ══════════ */
+function Bar3D({pct,color,value,target}){
+  const [go,setGo]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setGo(true),300);return()=>clearTimeout(t);},[]);
+  return<div style={{position:'relative',height:10,background:'rgba(255,255,255,.05)',borderRadius:5,overflow:'visible',marginBottom:2}}>
+    <div style={{position:'absolute',top:2,left:0,height:'100%',width:go?`${pct*100}%`:'0%',background:`${color}44`,borderRadius:5,transition:'width 1.2s cubic-bezier(.34,1.56,.64,1) .2s',filter:'blur(2px)'}}/>
+    <div style={{position:'absolute',top:0,left:0,height:'100%',width:go?`${pct*100}%`:'0%',background:`linear-gradient(90deg,${color}cc,${color})`,borderRadius:5,transition:'width 1.2s cubic-bezier(.34,1.56,.64,1) .2s',boxShadow:`0 0 8px ${color}66`,overflow:'hidden'}}>
+      <div style={{position:'absolute',top:0,left:0,right:0,height:'50%',background:'rgba(255,255,255,.2)',borderRadius:'5px 5px 0 0'}}/>
+    </div>
+    <div style={{position:'absolute',top:-3,left:`${Math.min(value/target,1)*100}%`,width:2,height:16,background:'rgba(255,255,255,.35)',borderRadius:1,transform:'translateX(-50%)'}}/>
+  </div>;
+}
+
+/* ══════════ LIVE TICKER ══════════ */
+function LiveTicker(){
+  const items=[{label:'مبيعات الآن',value:'9,200 ر.س',color:'#a855f7'},{label:'طلب جديد',value:'#2042',color:'#3b82f6'},{label:'مخزون منخفض',value:'3 أصناف',color:'#f59e0b'},{label:'آخر فاتورة',value:'847 ر.س',color:'#10b981'},{label:'أعلى مبيعات',value:'مياه معدنية',color:'#ec4899'}];
+  const [idx,setIdx]=useState(0);const [fade,setFade]=useState(true);
+  useEffect(()=>{const t=setInterval(()=>{setFade(false);setTimeout(()=>{setIdx(i=>(i+1)%items.length);setFade(true);},300);},2800);return()=>clearInterval(t);},[]);
+  const item=items[idx];
+  return<div style={{display:'flex',alignItems:'center',gap:8,padding:'5px 12px',background:'rgba(14,14,32,.7)',backdropFilter:'blur(10px)',borderRadius:20,border:'1px solid var(--border)',flexShrink:0}}>
+    <LiveRings color={item.color} size={8}/>
+    <span style={{fontSize:11,color:'var(--text3)'}}>{item.label}:</span>
+    <span style={{fontSize:11,fontWeight:700,fontFamily:'Space Grotesk',color:item.color,opacity:fade?1:0,transform:fade?'translateY(0)':'translateY(4px)',transition:'opacity .3s,transform .3s'}}>{item.value}</span>
+  </div>;
+}
+
+/* ══════════ KPI CARD (Glassmorphism) ══════════ */
+function KPI({icon,label,value,sub,color,delay=0}){
+  const [show,setShow]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setShow(true),delay);return()=>clearTimeout(t);},[delay]);
+  const isPos=sub&&(sub.includes('+')||sub.includes('↑'));
+  const isNeg=sub&&(sub.includes('-')||sub.includes('↓'));
+  const subC=isPos?'#10b981':isNeg?'#ef4444':'#9090b8';
+  return<div className="card3d" style={{
+    background:`rgba(14,14,32,0.6)`,
+    backdropFilter:'blur(24px)',
+    WebkitBackdropFilter:'blur(24px)',
+    border:`1px solid rgba(140,90,255,.25)`,
+    borderRadius:20,padding:'18px 20px',display:'flex',flexDirection:'column',
+    overflow:'hidden',minHeight:132,
+    opacity:show?1:0,transform:show?'translateY(0)':'translateY(22px)',
+    transition:`opacity .5s ease ${delay}ms,transform .55s cubic-bezier(.22,1,.36,1) ${delay}ms`,
+    boxShadow:`inset 0 1px 0 rgba(255,255,255,.05), 0 8px 32px rgba(0,0,0,.4)`,
+  }}>
+    <Particles count={6} color={`${color}80`} size={2.5}/>
+    <ScanLine color={`${color}1a`} dur="5s" delay={`${delay*.001}s`}/>
+    <AuroraGlow color={`${color}25`} size={150} x='80%' y='-20%'/>
+    <div style={{position:'absolute',bottom:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${color}cc,transparent)`,backgroundSize:'200% 100%',animation:'borderFlow 3s linear infinite'}}/>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,position:'relative',zIndex:2}}>
+      <div style={{width:44,height:44,borderRadius:14,background:`linear-gradient(135deg,${color}30,${color}0a)`,border:`1px solid ${color}40`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:21,flexShrink:0,animation:'glowBeat 3s ease infinite',boxShadow:`0 4px 16px ${color}35,inset 0 1px 0 rgba(255,255,255,.1)`}}>{icon}</div>
+      <div style={{fontSize:11,color:subC,background:`${subC}18`,padding:'3px 9px',borderRadius:20,border:`1px solid ${subC}30`,fontFamily:'Space Grotesk',fontWeight:700}}>{sub}</div>
+    </div>
+    <div style={{fontSize:28,fontWeight:800,fontFamily:'Space Grotesk',lineHeight:1,color:'#f0f0ff',letterSpacing:'-0.5px',marginBottom:5,position:'relative',zIndex:2,animation:'numberPop 4s ease infinite'}}>{value}</div>
+    <div style={{fontSize:12,color:'var(--text2)',position:'relative',zIndex:2}}>{label}</div>
+  </div>;
+}
+
+/* ══════════ PAGE TRANSITION WRAPPER ══════════ */
+function PageWrapper({children,pageKey}){
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{setVisible(false);const t=setTimeout(()=>setVisible(true),30);return()=>clearTimeout(t);},[pageKey]);
+  return<div style={{opacity:visible?1:0,transform:visible?'scale(1) translateY(0)':'scale(.97) translateY(10px)',transition:'opacity .4s cubic-bezier(.22,1,.36,1), transform .4s cubic-bezier(.22,1,.36,1)'}}>
+    {children}
+  </div>;
+}
+
+/* ══════════ DASHBOARD PAGE ══════════ */
+function Dashboard(){
+  return<div style={{display:'flex',flexDirection:'column',gap:15}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:13}}>
+      <KPI icon="💰" label="إيرادات اليوم" value="9,200 ر.س" sub="+18% ↑" color="#7c3aed" delay={0}/>
+      <KPI icon="🛒" label="طلبات اليوم" value="142" sub="+7% ↑" color="#3b82f6" delay={70}/>
+      <KPI icon="📦" label="المنتجات" value="384" sub="8 منخفض" color="#f59e0b" delay={140}/>
+      <KPI icon="🧾" label="فواتير معلقة" value="3" sub="8,250 ر.س" color="#ef4444" delay={210}/>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'1.5fr 1fr',gap:14}}>
+      <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04), 0 8px 32px rgba(0,0,0,.4)'}}>
+        <Particles count={5} color='rgba(124,58,237,.45)' size={2}/>
+        <ScanLine color='rgba(124,58,237,.1)' dur='6s'/>
+        <AuroraGlow color='rgba(124,58,237,.2)' size={200} x='70%' y='10%'/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14,position:'relative',zIndex:2}}>
+          <div>
+            <div style={{fontWeight:700,fontSize:14}}>مبيعات الأسبوع</div>
+            <div style={{fontSize:11,color:'var(--text2)',marginTop:2}}>إجمالي: <span style={{color:'#a855f7',fontFamily:'Space Grotesk',fontWeight:700}}>42,700 ر.س</span></div>
+          </div>
+          <div style={{display:'flex',gap:5}}>
+            {['يومي','أسبوعي','شهري'].map((t,i)=><button key={i} style={{padding:'3px 9px',borderRadius:7,border:'1px solid var(--border)',background:i===1?'var(--accent)':'rgba(255,255,255,.04)',color:i===1?'#fff':'var(--text2)',cursor:'pointer',fontSize:10,fontFamily:'var(--font-ar)',backdropFilter:'blur(4px)'}}>{t}</button>)}
+          </div>
+        </div>
+        <div style={{position:'relative',zIndex:2}}><Chart3DBar data={SALES_DATA} height={130}/></div>
+        <div style={{display:'flex',gap:14,marginTop:8,position:'relative',zIndex:2}}>
+          <div style={{display:'flex',alignItems:'center',gap:5}}><div style={{width:12,height:4,borderRadius:2,background:'linear-gradient(90deg,#c084fc,#7c3aed)'}}/><span style={{fontSize:10,color:'var(--text2)'}}>هذا الأسبوع</span></div>
+          <div style={{display:'flex',alignItems:'center',gap:5}}><div style={{width:12,height:4,borderRadius:2,background:'rgba(168,85,247,.3)'}}/><span style={{fontSize:10,color:'var(--text2)'}}>الأسبوع الماضي</span></div>
+        </div>
+      </div>
+      <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04), 0 8px 32px rgba(0,0,0,.4)'}}>
+        <Particles count={4} color='rgba(59,130,246,.4)' size={2}/>
+        <ScanLine color='rgba(59,130,246,.1)' dur='7s' delay='1.5s'/>
+        <AuroraGlow color='rgba(79,70,229,.25)' size={180} x='30%' y='60%'/>
+        <div style={{fontWeight:700,fontSize:14,marginBottom:12,position:'relative',zIndex:2}}>توزيع المبيعات</div>
+        <div style={{display:'flex',justifyContent:'center',marginBottom:10,position:'relative',zIndex:2}}><Chart3DDonut data={PIE_DATA} size={138}/></div>
+        <div style={{display:'flex',flexDirection:'column',gap:5,position:'relative',zIndex:2}}>
+          {PIE_DATA.map((d,i)=><div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+            <div style={{display:'flex',alignItems:'center',gap:5}}>
+              <div style={{width:7,height:7,borderRadius:'50%',background:d.color,boxShadow:`0 0 6px ${d.color}`}}/>
+              <span style={{fontSize:11,color:'var(--text2)'}}>{d.label}</span>
+            </div>
+            <span style={{fontSize:11,fontFamily:'Space Grotesk',fontWeight:700,color:d.color}}>{d.val}%</span>
+          </div>)}
+        </div>
+      </div>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:14}}>
+      <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04), 0 8px 32px rgba(0,0,0,.4)'}}>
+        <Particles count={4} color='rgba(16,185,129,.4)' size={2}/>
+        <ScanLine color='rgba(16,185,129,.1)' dur='8s' delay='2s'/>
+        <AuroraGlow color='rgba(16,185,129,.2)' size={160} x='80%' y='80%'/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,position:'relative',zIndex:2}}>
+          <div>
+            <div style={{fontWeight:700,fontSize:14}}>الإيرادات الشهرية</div>
+            <div style={{fontSize:11,color:'var(--text2)',marginTop:2}}>آخر 7 أشهر</div>
+          </div>
+          <div style={{fontSize:13,fontWeight:800,fontFamily:'Space Grotesk',color:'#10b981'}}>+32% ↑</div>
+        </div>
+        <div style={{position:'relative',zIndex:2}}><Chart3DLine data={MONTHLY} height={110}/></div>
+      </div>
+      <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04), 0 8px 32px rgba(0,0,0,.4)'}}>
+        <Particles count={4} color='rgba(239,68,68,.35)' size={2}/>
+        <ScanLine color='rgba(239,68,68,.08)' dur='5s' delay='3s'/>
+        <AuroraGlow color='rgba(239,68,68,.15)' size={140} x='20%' y='20%'/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:13,position:'relative',zIndex:2}}>
+          <div style={{fontWeight:700,fontSize:14}}>أداء المنتجات</div>
+          <span style={{fontSize:10,color:'var(--red)',background:'rgba(239,68,68,.12)',padding:'2px 7px',borderRadius:20,border:'1px solid rgba(239,68,68,.22)',animation:'glowBeat 2s ease infinite'}}>⚠ 3 تنبيهات</span>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:11,position:'relative',zIndex:2}}>
+          {PRODUCTS_PERF.map((p,i)=><div key={i}>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
+              <span style={{fontSize:12}}>{p.name}{p.alert?' ⚠':''}</span>
+              <span style={{fontSize:11,fontFamily:'Space Grotesk',color:p.color,fontWeight:700}}>{p.trend}</span>
+            </div>
+            <Bar3D pct={Math.min(p.sales/p.target,1)} color={p.color} value={p.sales} target={p.target}/>
+          </div>)}
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+function Inventory(){
+  const [search,setSearch]=useState('');
+  const [filter,setFilter]=useState('all');
+  const list=INVENTORY.filter(it=>(it.name.includes(search)||it.id.includes(search))&&(filter==='all'||it.status===filter));
+  return<div style={{display:'flex',flexDirection:'column',gap:14}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12}}>
+      {[{l:'إجمالي الأصناف',v:'384',c:'#a855f7'},{l:'متوفر',v:'276',c:'#10b981'},{l:'منخفض',v:'70',c:'#f59e0b'},{l:'نفد',v:'38',c:'#ef4444'}].map((s,i)=>(
+        <div key={i} className="card3d" style={{background:'rgba(14,14,32,.65)',backdropFilter:'blur(24px)',border:'1px solid rgba(140,90,255,.22)',borderRadius:15,padding:'14px 16px',display:'flex',alignItems:'center',gap:12,overflow:'hidden',position:'relative',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+          <Particles count={4} color={`${s.c}66`} size={2}/>
+          <Gauge3D value={parseInt(s.v)} max={400} color={s.c} size={60}/>
+          <div style={{position:'relative',zIndex:2}}>
+            <div style={{fontSize:22,fontWeight:800,fontFamily:'Space Grotesk',color:s.c,animation:'numberPop 5s ease infinite'}}>{s.v}</div>
+            <div style={{fontSize:11,color:'var(--text2)'}}>{s.l}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style={{display:'flex',gap:9,alignItems:'center'}}>
+      <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍  بحث بالاسم أو الرمز..." style={{flex:1,background:'rgba(14,14,32,.7)',backdropFilter:'blur(16px)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 13px',color:'var(--text)',fontFamily:'var(--font-ar)',fontSize:13,outline:'none'}}/>
+      {['all','good','low','out'].map(f=><button key={f} onClick={()=>setFilter(f)} style={{padding:'7px 12px',borderRadius:9,border:'1px solid var(--border)',background:filter===f?'var(--accent)':'rgba(14,14,32,.7)',backdropFilter:'blur(10px)',color:filter===f?'#fff':'var(--text2)',cursor:'pointer',fontSize:11,fontFamily:'var(--font-ar)',transition:'all .2s'}}>{f==='all'?'الكل':f==='good'?'جيد':f==='low'?'منخفض':'نفد'}</button>)}
+      <button style={{padding:'7px 14px',borderRadius:10,background:'linear-gradient(135deg,var(--accent),var(--accent2))',border:'none',color:'#fff',cursor:'pointer',fontSize:12,fontFamily:'var(--font-ar)',boxShadow:'0 3px 16px var(--glow)'}}>+ إضافة صنف</button>
+    </div>
+    <div style={{background:'rgba(14,14,32,.65)',backdropFilter:'blur(20px)',border:'1px solid var(--border)',borderRadius:14,overflow:'auto',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+      <table style={{width:'100%',borderCollapse:'collapse',minWidth:700}}>
+        <thead><tr style={{background:'rgba(20,20,42,.8)',borderBottom:'1px solid var(--border)'}}>
+          {['الرمز','المنتج','الفئة','الكمية','الحد الأدنى','السعر','المورّد','الحالة',''].map((h,i)=><th key={i} style={{padding:'11px 13px',textAlign:'right',fontSize:11,color:'var(--text2)',fontWeight:600,whiteSpace:'nowrap'}}>{h}</th>)}
+        </tr></thead>
+        <tbody>{list.map((it,i)=><tr key={it.id} style={{borderBottom:'1px solid var(--border2)',background:i%2?'rgba(255,255,255,.01)':'transparent',transition:'background .15s'}}
+          onMouseEnter={e=>e.currentTarget.style.background='rgba(124,58,237,.09)'}
+          onMouseLeave={e=>e.currentTarget.style.background=i%2?'rgba(255,255,255,.01)':'transparent'}>
+          <td style={{padding:'10px 13px',fontSize:11,color:'var(--accent3)',fontFamily:'Space Grotesk',fontWeight:600}}>{it.id}</td>
+          <td style={{padding:'10px 13px',fontSize:13,fontWeight:500}}>{it.name}</td>
+          <td style={{padding:'10px 13px',fontSize:12,color:'var(--text2)'}}>{it.cat}</td>
+          <td style={{padding:'10px 13px',fontSize:13,fontFamily:'Space Grotesk',fontWeight:700,color:it.qty===0?'var(--red)':it.qty<it.min?'var(--yellow)':'var(--green)'}}>{it.qty}</td>
+          <td style={{padding:'10px 13px',fontSize:11,color:'var(--text3)',fontFamily:'Space Grotesk'}}>{it.min}</td>
+          <td style={{padding:'10px 13px',fontSize:12,fontFamily:'Space Grotesk'}}>{it.price} ر.س</td>
+          <td style={{padding:'10px 13px',fontSize:12,color:'var(--text2)'}}>{it.sup}</td>
+          <td style={{padding:'10px 13px'}}><StatusBadge status={it.status}/></td>
+          <td style={{padding:'10px 13px'}}><button style={{padding:'3px 9px',borderRadius:6,background:'rgba(20,20,42,.8)',border:'1px solid var(--border)',color:'var(--text2)',cursor:'pointer',fontSize:11}}>تعديل</button></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Invoices(){
+  const [sel,setSel]=useState(null);
+  const inv=sel?INVOICES.find(i=>i.id===sel):null;
+  return<div style={{display:'grid',gridTemplateColumns:sel?'1fr 340px':'1fr',gap:14}}>
+    <div style={{display:'flex',flexDirection:'column',gap:12}}>
+      <div style={{display:'flex',gap:9}}>
+        <input placeholder="🔍  بحث في الفواتير..." style={{flex:1,background:'rgba(14,14,32,.7)',backdropFilter:'blur(16px)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 13px',color:'var(--text)',fontFamily:'var(--font-ar)',fontSize:13,outline:'none'}}/>
+        <button style={{padding:'8px 15px',borderRadius:10,background:'linear-gradient(135deg,var(--accent),var(--accent2))',border:'none',color:'#fff',cursor:'pointer',fontSize:12,fontFamily:'var(--font-ar)',boxShadow:'0 3px 16px var(--glow)'}}>+ فاتورة جديدة</button>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(230px,1fr))',gap:11}}>
+        {INVOICES.map(iv=><div key={iv.id} className="card3d" onClick={()=>setSel(iv.id===sel?null:iv.id)}
+          style={{background:'rgba(14,14,32,.65)',backdropFilter:'blur(24px)',border:`1px solid ${iv.id===sel?'var(--accent)':'var(--border)'}`,borderRadius:15,padding:16,cursor:'pointer',overflow:'hidden',position:'relative',boxShadow:iv.id===sel?'0 0 0 1px var(--accent),0 10px 32px var(--glow)':'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+          <Particles count={3} color='rgba(168,85,247,.4)' size={2}/>
+          <div style={{display:'flex',justifyContent:'space-between',marginBottom:10,position:'relative',zIndex:2}}>
+            <span style={{fontSize:15,fontWeight:700,fontFamily:'Space Grotesk',color:'var(--accent3)'}}>{iv.id}</span>
+            <StatusBadge status={iv.status}/>
+          </div>
+          <div style={{fontSize:13,fontWeight:600,marginBottom:3,position:'relative',zIndex:2}}>{iv.customer}</div>
+          <div style={{fontSize:11,color:'var(--text3)',marginBottom:10,position:'relative',zIndex:2}}>{iv.date} · {iv.items} منتج</div>
+          <div style={{fontSize:20,fontWeight:800,fontFamily:'Space Grotesk',position:'relative',zIndex:2}}>{iv.total.toLocaleString()} <span style={{fontSize:12,color:'var(--text2)'}}>ر.س</span></div>
+        </div>)}
+      </div>
+    </div>
+    {inv&&<div style={{background:'rgba(14,14,32,.75)',backdropFilter:'blur(28px)',border:'1px solid var(--border)',borderRadius:16,padding:20,animation:'fadeScaleIn .3s ease',display:'flex',flexDirection:'column',gap:14,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.05)'}}>
+      <Particles count={5} color='rgba(168,85,247,.4)' size={2}/>
+      <ScanLine color='rgba(168,85,247,.12)' dur='6s'/>
+      <AuroraGlow color='rgba(124,58,237,.25)' size={180} x='80%' y='20%'/>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',position:'relative',zIndex:2}}>
+        <span style={{fontSize:17,fontWeight:700,fontFamily:'Space Grotesk',color:'var(--accent3)'}}>{inv.id}</span>
+        <button onClick={()=>setSel(null)} style={{background:'rgba(255,255,255,.08)',border:'1px solid var(--border)',borderRadius:8,width:28,height:28,cursor:'pointer',color:'var(--text2)',fontSize:14,display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
+      </div>
+      <div style={{borderTop:'1px solid var(--border)',paddingTop:14,position:'relative',zIndex:2}}>
+        <div style={{fontSize:11,color:'var(--text2)',marginBottom:4}}>العميل</div>
+        <div style={{fontSize:15,fontWeight:700}}>{inv.customer}</div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:9,position:'relative',zIndex:2}}>
+        {[{l:'التاريخ',v:inv.date},{l:'عدد المنتجات',v:inv.items},{l:'الإجمالي',v:`${inv.total.toLocaleString()} ر.س`},{l:'الحالة',v:<StatusBadge status={inv.status}/>}].map((r,i)=><div key={i} style={{background:'rgba(20,20,42,.7)',backdropFilter:'blur(10px)',borderRadius:9,padding:'9px 11px',border:'1px solid var(--border2)'}}>
+          <div style={{fontSize:10,color:'var(--text3)',marginBottom:3}}>{r.l}</div>
+          <div style={{fontSize:12,fontWeight:600}}>{r.v}</div>
+        </div>)}
+      </div>
+      <div style={{position:'relative',zIndex:2}}>
+        <div style={{fontSize:12,color:'var(--text2)',marginBottom:7}}>المنتجات</div>
+        {[{n:'أرز بسمتي',q:3,p:38},{n:'مياه معدنية',q:5,p:18},{n:'زيت الذرة',q:2,p:22}].map((li,i)=><div key={i} style={{display:'flex',justifyContent:'space-between',padding:'6px 9px',borderRadius:7,background:'rgba(20,20,42,.7)',border:'1px solid var(--border2)',marginBottom:4}}>
+          <span style={{fontSize:12}}>{li.n} × {li.q}</span>
+          <span style={{fontSize:12,fontFamily:'Space Grotesk',fontWeight:600}}>{(li.q*li.p).toLocaleString()} ر.س</span>
+        </div>)}
+      </div>
+      <div style={{display:'flex',gap:7,position:'relative',zIndex:2}}>
+        <button style={{flex:1,padding:'9px',borderRadius:10,background:'linear-gradient(135deg,var(--accent),var(--accent2))',border:'none',color:'#fff',cursor:'pointer',fontFamily:'var(--font-ar)',fontSize:12,boxShadow:'0 3px 16px var(--glow)'}}>📄 طباعة</button>
+        <button style={{flex:1,padding:'9px',borderRadius:10,background:'rgba(20,20,42,.8)',border:'1px solid var(--border)',color:'var(--text)',cursor:'pointer',fontFamily:'var(--font-ar)',fontSize:12}}>📤 مشاركة</button>
+      </div>
+    </div>}
+  </div>;
+}
+
+function Sales(){
+  return<div style={{display:'flex',flexDirection:'column',gap:14}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12}}>
+      <KPI icon="💰" label="إيرادات الشهر" value="127,400 ر.س" sub="+21% ↑" color="#7c3aed" delay={0}/>
+      <KPI icon="🧾" label="متوسط الفاتورة" value="312 ر.س" sub="هذا الشهر" color="#3b82f6" delay={70}/>
+      <KPI icon="🛒" label="إجمالي الطلبات" value="408" sub="هذا الشهر" color="#10b981" delay={140}/>
+      <KPI icon="📈" label="معدل التحويل" value="73%" sub="هذا الشهر" color="#f59e0b" delay={210}/>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'1.3fr 1fr',gap:14}}>
+      <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+        <Particles count={5} color='rgba(124,58,237,.4)' size={2}/><ScanLine color='rgba(124,58,237,.1)' dur='6s'/>
+        <AuroraGlow color='rgba(124,58,237,.2)' size={200} x='60%' y='0%'/>
+        <div style={{fontWeight:700,fontSize:14,marginBottom:3,position:'relative',zIndex:2}}>تحليل المبيعات الأسبوعية</div>
+        <div style={{fontSize:11,color:'var(--text2)',marginBottom:14,position:'relative',zIndex:2}}>مقارنة بالأسبوع الماضي</div>
+        <div style={{position:'relative',zIndex:2}}><Chart3DBar data={SALES_DATA} height={130}/></div>
+      </div>
+      <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+        <Particles count={4} color='rgba(239,68,68,.35)' size={2}/><ScanLine color='rgba(239,68,68,.08)' dur='5s' delay='2s'/>
+        <AuroraGlow color='rgba(239,68,68,.15)' size={160} x='80%' y='80%'/>
+        <div style={{fontWeight:700,fontSize:14,marginBottom:12,position:'relative',zIndex:2}}>أداء المنتجات التسويقي</div>
+        <div style={{display:'flex',flexDirection:'column',gap:12,position:'relative',zIndex:2}}>
+          {PRODUCTS_PERF.map((p,i)=><div key={i}>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
+              <span style={{fontSize:12}}>{p.name}{p.alert?' ⚠':''}</span>
+              <div style={{display:'flex',gap:7,alignItems:'center'}}>
+                <span style={{fontSize:10,color:'var(--text3)',fontFamily:'Space Grotesk'}}>{p.sales}/{p.target}</span>
+                <span style={{fontSize:11,fontFamily:'Space Grotesk',color:p.color,fontWeight:700}}>{p.trend}</span>
+              </div>
+            </div>
+            <Bar3D pct={Math.min(p.sales/p.target,1)} color={p.color} value={p.sales} target={p.target}/>
+          </div>)}
+        </div>
+      </div>
+    </div>
+    <div className="card3d" style={{background:'rgba(14,14,32,.62)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:18,padding:18,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+      <Particles count={4} color='rgba(16,185,129,.4)' size={2}/><ScanLine color='rgba(16,185,129,.1)' dur='9s' delay='1s'/>
+      <AuroraGlow color='rgba(16,185,129,.18)' size={200} x='20%' y='50%'/>
+      <div style={{fontWeight:700,fontSize:14,marginBottom:3,position:'relative',zIndex:2}}>الإيرادات الشهرية</div>
+      <div style={{fontSize:11,color:'var(--text2)',marginBottom:12,position:'relative',zIndex:2}}>آخر 7 أشهر</div>
+      <div style={{position:'relative',zIndex:2}}><Chart3DLine data={MONTHLY} height={120}/></div>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:11}}>
+      {PRODUCTS_PERF.filter(p=>p.alert).map((p,i)=><div key={i} className="card3d" style={{background:'rgba(239,68,68,.07)',backdropFilter:'blur(20px)',border:'1px solid rgba(239,68,68,.22)',borderRadius:15,padding:16,position:'relative',overflow:'hidden'}}>
+        <Particles count={3} color='rgba(239,68,68,.5)' size={2}/>
+        <AuroraGlow color='rgba(239,68,68,.15)' size={120} x='80%' y='0%'/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:7,position:'relative',zIndex:2}}>
+          <span style={{fontSize:12,fontWeight:700,color:'var(--red)'}}>⚠ تنبيه تسويقي</span>
+          <span style={{fontSize:11,color:'var(--text3)'}}>{p.trend}</span>
+        </div>
+        <div style={{fontSize:14,fontWeight:700,marginBottom:8,position:'relative',zIndex:2}}>{p.name}</div>
+        <Bar3D pct={p.sales/p.target} color='#ef4444' value={p.sales} target={p.target}/>
+        <div style={{fontSize:11,color:'var(--text2)',lineHeight:1.6,marginTop:8,position:'relative',zIndex:2}}>المبيعات أقل من المستهدف بـ {Math.round((1-p.sales/p.target)*100)}%. يُنصح بعمل عرض ترويجي.</div>
+      </div>)}
+    </div>
+  </div>;
+}
+
+function Promotions(){
+  const promos=[{id:1,name:'خصم نهاية الأسبوع',type:'خصم %',value:'15%',target:'المشروبات',status:'نشط',reach:320,expiry:'2026-05-05'},{id:2,name:'اشتر 2 واحصل على 1',type:'هدية',value:'1+2',target:'الحبوب',status:'نشط',reach:180,expiry:'2026-05-10'},{id:3,name:'تخفيض منتهي الصلاحية',type:'خصم %',value:'30%',target:'الألبان',status:'مجدول',reach:0,expiry:'2026-05-15'},{id:4,name:'عرض الأسرة الكبيرة',type:'باقة',value:'توفير 25 ر.س',target:'عام',status:'منتهي',reach:540,expiry:'2026-04-28'}];
+  const sc={'نشط':'var(--green)','مجدول':'var(--yellow)','منتهي':'var(--text3)'};
+  return<div style={{display:'flex',flexDirection:'column',gap:14}}>
+    <div style={{display:'flex',justifyContent:'flex-end'}}>
+      <button style={{padding:'10px 20px',borderRadius:13,background:'linear-gradient(135deg,var(--accent),var(--accent2))',border:'none',color:'#fff',cursor:'pointer',fontFamily:'var(--font-ar)',fontSize:13,boxShadow:'0 4px 22px var(--glow)',display:'flex',alignItems:'center',gap:7,animation:'glowBeat 3s ease infinite'}}>
+        <span style={{animation:'iconSpin 4s linear infinite',display:'inline-block'}}>✨</span> إنشاء عرض ذكي
+      </button>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:13}}>
+      {promos.map(p=><div key={p.id} className="card3d" style={{background:'rgba(14,14,32,.65)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:17,padding:18,display:'flex',flexDirection:'column',gap:11,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+        <Particles count={4} color='rgba(168,85,247,.4)' size={2}/>
+        <ScanLine color='rgba(168,85,247,.1)' dur='7s'/>
+        <AuroraGlow color='rgba(124,58,237,.2)' size={150} x='70%' y='30%'/>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',position:'relative',zIndex:2}}>
+          <div style={{fontSize:14,fontWeight:700}}>{p.name}</div>
+          <span style={{fontSize:11,padding:'2px 9px',borderRadius:20,background:`${sc[p.status]}22`,color:sc[p.status],border:`1px solid ${sc[p.status]}40`,animation:p.status==='نشط'?'glowBeat 2s ease infinite':undefined}}>{p.status}</span>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:7,position:'relative',zIndex:2}}>
+          {[{l:'النوع',v:p.type},{l:'القيمة',v:p.value},{l:'الفئة',v:p.target}].map((d,i)=><div key={i} style={{background:'rgba(20,20,42,.7)',backdropFilter:'blur(8px)',borderRadius:7,padding:'7px 9px',border:'1px solid var(--border2)'}}>
+            <div style={{fontSize:9,color:'var(--text3)',marginBottom:2}}>{d.l}</div>
+            <div style={{fontSize:11,fontWeight:700}}>{d.v}</div>
+          </div>)}
+        </div>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',position:'relative',zIndex:2}}>
+          <span style={{fontSize:11,color:'var(--text3)'}}>👥 {p.reach} مستفيد · حتى {p.expiry}</span>
+          <div style={{display:'flex',gap:5}}>
+            <button style={{padding:'4px 10px',borderRadius:7,background:'rgba(20,20,42,.8)',border:'1px solid var(--border)',color:'var(--text2)',cursor:'pointer',fontSize:11}}>تعديل</button>
+            <button style={{padding:'4px 10px',borderRadius:7,background:'linear-gradient(135deg,var(--accent),var(--accent2))',border:'none',color:'#fff',cursor:'pointer',fontSize:11,boxShadow:'0 2px 10px var(--glow)'}}>تفاصيل</button>
+          </div>
+        </div>
+      </div>)}
+    </div>
+  </div>;
+}
+
+function Settings(){
+  return<div style={{display:'flex',flexDirection:'column',gap:14}}>
+    {[{title:'معلومات المتجر',fields:[{l:'اسم المتجر',v:'Block بقالة'},{l:'العنوان',v:'الرياض، حي الملقا'},{l:'رقم الجوال',v:'+966 50 000 0000'},{l:'البريد الإلكتروني',v:'info@block.sa'}]},{title:'إعدادات الإشعارات',fields:[{l:'تنبيه المخزون المنخفض',v:'مفعّل ✅'},{l:'إشعار الفاتورة المتأخرة',v:'مفعّل ✅'},{l:'تقرير يومي تلقائي',v:'معطّل ❌'}]}].map((sec,si)=><div key={si} className="card3d" style={{background:'rgba(14,14,32,.65)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:17,padding:20,position:'relative',overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.04)'}}>
+      <Particles count={4} color='rgba(124,58,237,.4)' size={2}/>
+      <AuroraGlow color='rgba(124,58,237,.18)' size={180} x='90%' y='0%'/>
+      <div style={{fontWeight:700,fontSize:14,marginBottom:14,paddingBottom:11,borderBottom:'1px solid var(--border)',position:'relative',zIndex:2}}>{sec.title}</div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,position:'relative',zIndex:2}}>
+        {sec.fields.map((f,fi)=><div key={fi} style={{background:'rgba(20,20,42,.7)',backdropFilter:'blur(8px)',borderRadius:9,padding:'9px 12px',border:'1px solid var(--border2)'}}>
+          <div style={{fontSize:10,color:'var(--text3)',marginBottom:4}}>{f.l}</div>
+          <div style={{fontSize:13,fontWeight:600}}>{f.v}</div>
+        </div>)}
+      </div>
+    </div>)}
+  </div>;
+}
+
+/* ══════════ AI CHAT ══════════ */
+function AIChat({onClose}){
+  const [msgs,setMsgs]=useState(INIT_MSGS);
+  const [input,setInput]=useState('');
+  const [loading,setLoading]=useState(false);
+  const bodyRef=useRef(null);
+  useEffect(()=>{if(bodyRef.current)bodyRef.current.scrollTop=bodyRef.current.scrollHeight;},[msgs]);
+  const send=useCallback(async(text)=>{
+    if(!text.trim())return;
+    setMsgs(m=>[...m,{role:'user',text}]);setInput('');setLoading(true);
+    try{const r=await window.claude.complete({messages:[{role:'user',content:`أنت مساعد ذكي لمتجر بقالة "Block". البيانات: مخزون=${JSON.stringify(INVENTORY.map(i=>({n:i.name,q:i.qty,s:i.status})))}, أداء=${JSON.stringify(PRODUCTS_PERF.map(p=>({n:p.name,t:p.trend,a:p.alert})))}. أجب بشكل موجز واحترافي بالعربية. السؤال: ${text}`}]});setMsgs(m=>[...m,{role:'ai',text:r}]);}
+    catch{setMsgs(m=>[...m,{role:'ai',text:'عذراً، حدث خطأ. حاول مجدداً.'}]);}
+    setLoading(false);
+  },[]);
+  return<div className="chat-win">
+    <div className="chat-head">
+      <div style={{width:32,height:32,borderRadius:10,background:'rgba(255,255,255,.15)',display:'flex',alignItems:'center',justifyContent:'center'}}><IconRobot size={17} color='#fff'/></div>
+      <div style={{flex:1}}>
+        <div style={{fontWeight:700,fontSize:13,color:'#fff'}}>المساعد الذكي</div>
+        <div style={{fontSize:10,color:'rgba(255,255,255,.7)',display:'flex',alignItems:'center',gap:4}}><LiveRings color='rgba(255,255,255,.7)' size={7}/> متصل الآن</div>
+      </div>
+      <button onClick={onClose} style={{background:'rgba(255,255,255,.15)',border:'none',borderRadius:7,width:26,height:26,cursor:'pointer',color:'#fff',fontSize:14,display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
+    </div>
+    <div className="chat-body" ref={bodyRef}>
+      {msgs.map((m,i)=><div key={i} className={`bubble bubble-${m.role}`}>{m.text}</div>)}
+      {loading&&<div className="bubble bubble-ai"><div className="dots"><span/><span/><span/></div></div>}
+    </div>
+    <div className="chat-suggest">
+      {SUGGESTIONS.map((s,i)=><button key={i} onClick={()=>send(s)} style={{padding:'3px 9px',borderRadius:20,background:'rgba(20,20,42,.8)',border:'1px solid var(--border)',color:'var(--text2)',cursor:'pointer',fontSize:10,fontFamily:'var(--font-ar)',transition:'all .2s'}}
+        onMouseEnter={e=>{e.currentTarget.style.background='var(--accent)';e.currentTarget.style.color='#fff';}}
+        onMouseLeave={e=>{e.currentTarget.style.background='rgba(20,20,42,.8)';e.currentTarget.style.color='var(--text2)';}}>{s}</button>)}
+    </div>
+    <div className="chat-foot">
+      <input className="chat-inp" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send(input)} placeholder="اكتب سؤالك..."/>
+      <button onClick={()=>send(input)} style={{width:36,height:36,flexShrink:0,background:'linear-gradient(135deg,var(--accent),var(--accent2))',border:'none',borderRadius:9,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 2px 12px var(--glow)',transition:'transform .2s'}}
+        onMouseEnter={e=>e.currentTarget.style.transform='scale(1.1)'}
+        onMouseLeave={e=>e.currentTarget.style.transform='scale(1)'}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>;
+}
+
+/* ══════════ NAV ══════════ */
+const NAV=[
+  {id:'dashboard',IconComp:IconDashboard,label:'لوحة التحكم'},
+  {id:'inventory',IconComp:IconBox,label:'المخزون',badge:'8'},
+  {id:'invoices',IconComp:IconReceipt,label:'الفواتير'},
+  {id:'sales',IconComp:IconChart,label:'المبيعات'},
+  {id:'promotions',IconComp:IconStar,label:'العروض'},
+  {id:'settings',IconComp:IconSettings,label:'الإعدادات'},
+];
+
+/* ══════════ APP ══════════ */
+function App(){
+  const [page,setPage]=useState('dashboard');
+  const [chatOpen,setChatOpen]=useState(false);
+  const [notifOpen,setNotifOpen]=useState(false);
+
+  useEffect(()=>{
+    const h=e=>{};
+    window.addEventListener('message',h);
+    window.parent.postMessage({type:'__edit_mode_available'},'*');
+    return()=>window.removeEventListener('message',h);
+  },[]);
+
+  const titles={dashboard:'لوحة التحكم',inventory:'إدارة المخزون',invoices:'الفواتير',sales:'المبيعات والتقارير',promotions:'العروض والتسويق',settings:'الإعدادات'};
+  const notifs=[{text:'نفد مخزون الدقيق الأبيض',time:'منذ 10 دقائق',c:'var(--red)'},{text:'فاتورة #2037 متأخرة 3 أيام',time:'منذ ساعة',c:'var(--yellow)'},{text:'مبيعات الجمعة: 9,200 ر.س',time:'اليوم',c:'var(--green)'}];
+
+  return<div style={{display:'flex',height:'100vh',background:'var(--bg)',overflow:'hidden',fontFamily:'var(--font-ar)',width:'100%'}}>
+    <MeshBg/>
+    <LightSweep/>
+
+    {/* ── SIDEBAR ── */}
+    <nav style={{width:205,height:'100vh',background:'rgba(6,6,18,.88)',backdropFilter:'blur(28px)',WebkitBackdropFilter:'blur(28px)',borderLeft:'1px solid rgba(140,90,255,.2)',display:'flex',flexDirection:'column',flexShrink:0,position:'relative',overflow:'hidden',zIndex:10,boxShadow:'2px 0 40px rgba(0,0,0,.5)'}}>
+      {/* Sidebar aurora */}
+      <div style={{position:'absolute',bottom:-80,right:-80,width:220,height:220,borderRadius:'50%',background:'radial-gradient(circle,rgba(124,58,237,.2) 0%,transparent 65%)',animation:'orb 9s ease infinite',pointerEvents:'none'}}/>
+      <div style={{position:'absolute',top:-40,left:-40,width:150,height:150,borderRadius:'50%',background:'radial-gradient(circle,rgba(79,70,229,.14) 0%,transparent 65%)',animation:'orb 12s 2s ease infinite',pointerEvents:'none'}}/>
+      {/* Spinning rings */}
+      {[{s:95,c:'rgba(168,85,247,.1)',sp:'22s',rv:false,pos:{bottom:70,right:25}},{s:65,c:'rgba(79,70,229,.13)',sp:'15s',rv:true,pos:{top:90,left:15}}].map((r,i)=><div key={i} style={{position:'absolute',width:r.s,height:r.s,borderRadius:'50%',border:`1px dashed ${r.c}`,animation:`${r.rv?'spinCCW':'spinCW'} ${r.sp} linear infinite`,pointerEvents:'none',...r.pos}}/>)}
+      <ScanLine color='rgba(168,85,247,.07)' dur='7s'/>
+
+      {/* Logo */}
+      <div style={{padding:'20px 16px 12px',borderBottom:'1px solid rgba(140,90,255,.15)',position:'relative',zIndex:2}}>
+        <BLogo/>
+        <div style={{fontSize:10,color:'var(--text3)',marginTop:3}}>نظام إدارة المتجر</div>
+      </div>
+
+      {/* Nav */}
+      <div style={{flex:1,padding:'10px 8px',display:'flex',flexDirection:'column',gap:2,overflowY:'auto',position:'relative',zIndex:2}}>
+        {NAV.map(it=>{
+          const active=page===it.id;
+          return<button key={it.id} onClick={()=>setPage(it.id)} style={{
+            display:'flex',alignItems:'center',gap:9,padding:'9px 11px',borderRadius:12,
+            background:active?'linear-gradient(135deg,rgba(124,58,237,.3),rgba(79,70,229,.2))':'transparent',
+            border:active?'1px solid rgba(140,90,255,.3)':'1px solid transparent',
+            color:active?'var(--text)':'var(--text2)',cursor:'pointer',textAlign:'right',width:'100%',
+            transition:'all .22s ease',
+            boxShadow:active?'0 4px 18px rgba(124,58,237,.2),inset 0 1px 0 rgba(255,255,255,.06)':'none',
+            backdropFilter:active?'blur(10px)':'none',
+          }}
+          onMouseEnter={e=>{if(!active){e.currentTarget.style.background='rgba(255,255,255,.04)';e.currentTarget.style.borderColor='rgba(140,90,255,.12)';}}}
+          onMouseLeave={e=>{if(!active){e.currentTarget.style.background='transparent';e.currentTarget.style.borderColor='transparent';}}}>
+            <div style={{flexShrink:0}}><it.IconComp active={active} size={17}/></div>
+            <span style={{fontSize:12,fontWeight:active?700:400}}>{it.label}</span>
+            {it.badge&&<span style={{marginRight:'auto',background:'var(--red)',color:'#fff',borderRadius:20,padding:'1px 5px',fontSize:9,animation:'badgePop .4s ease',boxShadow:'0 0 10px rgba(239,68,68,.6)'}}>{it.badge}</span>}
+          </button>;
+        })}
+      </div>
+
+      {/* Live counter */}
+      <LiveSalesCounter/>
+
+      {/* AI button */}
+      <div style={{padding:'0 8px 8px',position:'relative',zIndex:2}}>
+        <button onClick={()=>setChatOpen(o=>!o)} style={{
+          width:'100%',padding:'10px 12px',borderRadius:12,
+          background:chatOpen?'linear-gradient(135deg,var(--accent),var(--accent2))':'rgba(124,58,237,.12)',
+          backdropFilter:'blur(12px)',
+          border:`1px solid ${chatOpen?'transparent':'rgba(124,58,237,.3)'}`,
+          color:chatOpen?'#fff':'var(--accent3)',
+          cursor:'pointer',display:'flex',alignItems:'center',gap:9,
+          fontFamily:'var(--font-ar)',fontSize:12,fontWeight:600,
+          boxShadow:chatOpen?'0 4px 24px var(--glow)':'inset 0 1px 0 rgba(255,255,255,.05)',
+          transition:'all .3s ease',
+        }}>
+          <div style={{color:chatOpen?'#fff':'#a855f7'}}><IconRobot size={15}/></div>
+          <span>الوكيل الذكي</span>
+          <LiveRings color={chatOpen?'rgba(255,255,255,.65)':'#a855f7'} size={8}/>
+        </button>
+      </div>
+      {/* Wave */}
+      <div style={{overflow:'hidden',height:14}}>
+        <svg viewBox="0 0 400 14" style={{width:'200%',height:'100%',animation:'waveX 4s linear infinite'}} preserveAspectRatio="none">
+          <path d="M0,7 C50,0 100,14 150,7 C200,0 250,14 300,7 C350,0 400,14 450,7 C500,0 550,14 600,7" stroke="rgba(124,58,237,.35)" strokeWidth="1.5" fill="none"/>
+        </svg>
+      </div>
+    </nav>
+
+    {/* ── MAIN ── */}
+    <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minWidth:0}}>
+      {/* Daily progress bar */}
+      <DailyProgressBar/>
+
+      {/* Topbar */}
+      <header style={{height:52,background:'rgba(6,6,18,.82)',backdropFilter:'blur(28px)',WebkitBackdropFilter:'blur(28px)',borderBottom:'1px solid rgba(140,90,255,.15)',display:'flex',alignItems:'center',padding:'0 20px',gap:12,flexShrink:0,position:'relative',zIndex:10}}>
+        {/* Topbar aurora */}
+        <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,transparent,rgba(124,58,237,.04),transparent)',backgroundSize:'200% 100%',animation:'borderFlow 5s linear infinite',pointerEvents:'none'}}/>
+        <div style={{flex:1,display:'flex',flexDirection:'column',gap:1,position:'relative',zIndex:2}}>
+          <TypewriterTitle text={titles[page]}/>
+          <div style={{fontSize:10,color:'var(--text3)'}}>الخميس، 1 مايو 2026</div>
+        </div>
+        <LiveTicker/>
+        <div style={{display:'flex',alignItems:'center',gap:7,background:'rgba(14,14,32,.7)',backdropFilter:'blur(16px)',border:'1px solid var(--border)',borderRadius:10,padding:'6px 12px',width:150,position:'relative',zIndex:2}}>
+          <span style={{color:'var(--text3)',fontSize:12}}>🔍</span>
+          <input placeholder="بحث سريع..." style={{background:'transparent',border:'none',color:'var(--text)',fontFamily:'var(--font-ar)',fontSize:11,outline:'none',width:'100%'}}/>
+        </div>
+        {/* Notif */}
+        <div style={{position:'relative',zIndex:2}}>
+          <button onClick={()=>setNotifOpen(o=>!o)} style={{background:'rgba(14,14,32,.7)',backdropFilter:'blur(12px)',border:'1px solid var(--border)',borderRadius:10,width:36,height:36,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,position:'relative',transition:'border-color .2s'}}
+            onMouseEnter={e=>e.currentTarget.style.borderColor='rgba(168,85,247,.45)'}
+            onMouseLeave={e=>e.currentTarget.style.borderColor='rgba(140,90,255,.22)'}>
+            🔔
+            <div style={{position:'absolute',top:5,right:5,width:7,height:7,borderRadius:'50%',background:'var(--red)',boxShadow:'0 0 8px var(--red)',animation:'glowBeat 1.5s ease infinite'}}/>
+          </button>
+          {notifOpen&&<div onClick={()=>setNotifOpen(false)} style={{position:'absolute',top:44,left:0,width:268,background:'rgba(8,8,22,.92)',backdropFilter:'blur(24px)',border:'1px solid var(--border)',borderRadius:15,boxShadow:'0 20px 60px rgba(0,0,0,.65)',overflow:'hidden',zIndex:200,animation:'fadeScaleIn .2s ease'}}>
+            <div style={{padding:'10px 14px',borderBottom:'1px solid var(--border)',fontWeight:700,fontSize:12,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+              <span>الإشعارات</span>
+              <span style={{fontSize:10,color:'var(--accent3)',cursor:'pointer'}}>مسح الكل</span>
+            </div>
+            {notifs.map((n,i)=><div key={i} style={{padding:'9px 14px',borderBottom:'1px solid var(--border2)',display:'flex',gap:9,alignItems:'flex-start',cursor:'pointer',transition:'background .15s'}}
+              onMouseEnter={e=>e.currentTarget.style.background='rgba(124,58,237,.07)'}
+              onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+              <div style={{width:7,height:7,borderRadius:'50%',background:n.c,marginTop:5,flexShrink:0,boxShadow:`0 0 6px ${n.c}`,animation:'glowBeat 2s ease infinite'}}/>
+              <div><div style={{fontSize:12}}>{n.text}</div><div style={{fontSize:10,color:'var(--text3)',marginTop:2}}>{n.time}</div></div>
+            </div>)}
+          </div>}
+        </div>
+        {/* Avatar */}
+        <div style={{width:36,height:36,borderRadius:11,background:'linear-gradient(135deg,var(--accent),var(--accent2))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,cursor:'pointer',boxShadow:'0 3px 16px var(--glow)',fontWeight:700,color:'#fff',animation:'glowBeat 4s ease infinite',position:'relative',zIndex:2}}>م</div>
+      </header>
+
+      {/* Content */}
+      <main style={{flex:1,overflowY:'auto',padding:'16px 18px',position:'relative',zIndex:2}}>
+        <PageWrapper pageKey={page}>
+          {page==='dashboard'  && <Dashboard/>}
+          {page==='inventory'  && <Inventory/>}
+          {page==='invoices'   && <Invoices/>}
+          {page==='sales'      && <Sales/>}
+          {page==='promotions' && <Promotions/>}
+          {page==='settings'   && <Settings/>}
+        </PageWrapper>
+      </main>
+    </div>
+
+    {chatOpen&&<AIChat onClose={()=>setChatOpen(false)}/>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
